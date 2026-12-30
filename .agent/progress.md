@@ -1,3 +1,9 @@
+## 2026-12-30 - Search crash guard and Chinese matching
+
+Changed Search's initial focus request to wait until the query field has completed layout, avoiding a request against an unattached focus target during navigation. Title and tag comparisons now normalize Unicode with NFKC and locale-independent lowercase; Chinese substring matching remains intact. Added regression cases for Chinese title/body substrings and full-width query text.
+
+Verification: targeted `testDebugUnitTest` could not start because this environment only has Java 27.0.1.1, which the bundled Kotlin compiler cannot parse (`IllegalArgumentException: 27.0.1.1`). No Android device/emulator was available to reproduce the reported Android 14 crash.
+
 ## 2026-10-13 - v2.69.0: snippet buttons (#436)
 
 Selected task: the maintainer asked to build #436 directly from the design summary (Settings-only editing, `{|}` caret marker, text labels, 10 max with a scrolling row).

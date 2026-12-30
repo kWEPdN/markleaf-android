@@ -64,4 +64,15 @@ class SearchQuickAccessTest {
         assertEquals(listOf("a"), filterNotesByTitle(notes, "  plan  ").map { it.id })
         assertTrue(filterNotesByTitle(notes, "   ").isEmpty())
     }
+
+    @Test
+    fun titleFilterMatchesChineseSubstringsAndNormalizesFullWidthText() {
+        val notes = listOf(
+            note("meeting", "１２月会议安排", updatedAt = 2_000),
+            note("other", "购买咖啡", updatedAt = 1_000)
+        )
+
+        assertEquals(listOf("meeting"), filterNotesByTitle(notes, "月会").map { it.id })
+        assertEquals(listOf("meeting"), filterNotesByTitle(notes, "12月").map { it.id })
+    }
 }

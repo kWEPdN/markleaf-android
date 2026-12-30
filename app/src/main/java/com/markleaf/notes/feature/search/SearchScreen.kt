@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +54,8 @@ import com.markleaf.notes.ui.viewmodel.SearchViewModel
 import com.markleaf.notes.navigation.NoteSource
 import com.markleaf.notes.navigation.noteSharedBounds
 import com.markleaf.notes.feature.notes.sortNotesForDisplay
+import java.text.Normalizer
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -119,8 +122,11 @@ fun SearchScreen(
     // the screen was opened *with* a query (a tag tapped on the Tags screen):
     // there the user came to read results, not to type.
     val queryFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        if (initialQuery.isBlank()) queryFocusRequester.requestFocus()
+    var queryFieldLaidOut by remember { mutableStateOf(false) }
+    LaunchedEffect(initialQuery, queryFieldLaidOut) {
+        if (initialQuery.isBlank() && queryFieldLaidOut) {
+            queryFocusRequester.requestFocus()
+        }
     }
 
     Scaffold(
@@ -153,7 +159,8 @@ fun SearchScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
-                    .focusRequester(queryFocusRequester),
+                    .focusRequester(queryFocusRequester)
+                    .onGloballyPositioned { queryFieldLaidOut = true },
                 placeholder = { Text(stringResource(R.string.search_notes_hint)) },
                 singleLine = true
             )
@@ -305,11 +312,14 @@ private fun <T> List<T>.quickFilter(
     query: String,
     value: (T) -> String
 ): List<T> {
-    val normalizedQuery = query.trim().removePrefix("#")
+    val normalizedQuery = query.trim().removePrefix("#").normalizeForSearch()
     return filter { item ->
-        value(item).contains(normalizedQuery, ignoreCase = true)
+        value(item).normalizeForSearch().contains(normalizedQuery)
     }
 }
+
+private fun String.normalizeForSearch(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
 
 /** How many recently edited notes the blank-query Quick Access list offers —
  *  the same window the quick switcher shows. */
@@ -330,10 +340,10 @@ internal fun recentNotesForSearch(notes: List<Note>): List<Note> =
 /** Titles-only matching (#193) — the quick switcher's semantics: substring,
  *  case-insensitive, most recently edited first. */
 internal fun filterNotesByTitle(notes: List<Note>, query: String): List<Note> {
-    val needle = query.trim()
+    val needle = query.trim().normalizeForSearch()
     if (needle.isEmpty()) return emptyList()
     return notes.asSequence()
-        .filter { it.title.contains(needle, ignoreCase = true) }
+        .filter { it.title.normalizeForSearch().contains(needle) }
         .sortedByDescending { it.updatedAt }
         .take(TITLE_RESULTS_LIMIT)
         .toList()

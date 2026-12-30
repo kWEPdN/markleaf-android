@@ -1,3 +1,10 @@
+## 2026-12-30 — Search focus stability and Chinese matching
+
+- **Why.** The Search destination requests keyboard focus as soon as it enters composition. A navigation transition can run before the field's focus target has been laid out; defer that request until the field reports its first layout. Search results already use substring matching for Chinese text, but title/tag quick matching did not normalize Unicode compatibility forms such as full-width digits.
+- **What.** `SearchScreen` waits for the query field's layout before requesting focus, and title/tag quick matching now uses NFKC normalization plus locale-independent lowercase. Added coverage for Chinese title/body substrings and full-width query text.
+- **Checks.** Targeted Gradle tests were attempted but could not start: the only installed JDK is 27.0.1.1, which the bundled Kotlin compiler rejects while parsing the Java version. No API 34 device or emulator was available, so the specific crash could not be reproduced here.
+- **Release notes.** The user-facing summary should be included when the next release version is cut; this repair does not bump the version or create release artifacts.
+
 ## 2026-12-25 — The docs say what Play does now: Alpha on every release
 
 - **Why.** The repository still described Play uploads as on hold: release flow step 4 in `AGENTS.md`, `docs/RELEASE.md`, and the workflow comment on the AAB steps. They resumed on 2026-11-26 on the Alpha (closed testing) track only, and the change that documented it (#607) was closed when the upload automation moved out of the repository. On 2026-12-24 a release reached GitHub but not Play: Alpha stayed at versionCode 195 until the bundle was uploaded by hand on 2026-12-25. Nothing in the repository said the step existed.

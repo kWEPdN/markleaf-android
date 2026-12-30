@@ -323,6 +323,24 @@ class LocalNoteRepositoryTest {
     }
 
     @Test
+    fun `searchNotes finds a Chinese substring in the body when the title differs`() = runTest {
+        val now = Instant.ofEpochMilli(1L)
+        repository.createNote(
+            Note(
+                id = "body-only",
+                title = "旅行计划",
+                contentMarkdown = "下周去广州市旅行",
+                excerpt = "下周去广州市旅行",
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+
+        assertEquals(listOf("body-only"), repository.searchNotes("广州").first().map { it.id })
+        assertEquals(listOf("body-only"), repository.searchNotes("广州市旅").first().map { it.id })
+    }
+
+    @Test
     fun `searchNotes with two words still needs both`() = runTest {
         // The substring half must not widen a two-word search: "50 c" is either
         // both words from their start or the exact text, and only one note has them.

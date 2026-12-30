@@ -3,6 +3,13 @@
 이 파일은 랄프 루프에서 사용할 작업 목록입니다.  
 에이전트는 매 루프마다 가장 위의 unchecked task 하나만 선택해 구현합니다.
 
+## Search stability and Chinese matching (2026-12-30)
+
+- [x] Search only requests focus after the query field is attached and laid out
+- [x] Title and tag matching normalize Unicode compatibility forms and match Chinese substrings
+- [x] Regression coverage for Chinese title/body substring matches and full-width query text
+- [x] Run targeted tests (blocked: installed Java 27.0.1.1 is not recognized by the repository's Kotlin compiler)
+
 ## Markdown syntax coverage (2026-10-01)
 
 계획·실행 근거: `docs/MARKDOWN_SYNTAX_PLAN.md`. Q1–Q4 권고안 확정(D081): 비표준 확장(M5) 없음.
