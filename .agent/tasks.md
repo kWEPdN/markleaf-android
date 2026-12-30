@@ -6,9 +6,11 @@
 ## Search stability and Chinese matching (2026-12-30)
 
 - [x] Search only requests focus after the query field is attached and laid out
+- [x] Defer opening the search IME until the Search destination's enter transition settles
 - [x] Title and tag matching normalize Unicode compatibility forms and match Chinese substrings
 - [x] Regression coverage for Chinese title/body substring matches and full-width query text
-- [x] Run targeted tests (blocked: installed Java 27.0.1.1 is not recognized by the repository's Kotlin compiler)
+- [x] Add an API 34 regression test proving Search does not take focus mid-transition
+- [ ] Run targeted tests (blocked: installed Java 27.0.1.1 is not recognized by the repository's Kotlin compiler)
 
 ## Markdown syntax coverage (2026-10-01)
 

@@ -1,3 +1,9 @@
+## 2026-12-30 — Search waits for navigation before opening the keyboard
+
+- **Why.** After the Search focus crash guard, the search field requested focus immediately after its first layout. That opened the Android IME while the NavHost's screen-enter animation was still moving, coupling the keyboard's window-inset resize to every frame of the transition and making navigation feel stalled.
+- **What.** Search now waits for its own NavHost visibility transition to settle at `Visible`, then focuses the already-laid-out query field. Automatic focus and the ready-to-type behavior remain; only the timing changes. An API 34 Compose regression test verifies that focus is not requested mid-transition.
+- **Checks.** Targeted Gradle tests were attempted but could not start: the only installed JDK is 27.0.1.1, which the bundled Kotlin compiler cannot parse. No attached Android 14 device is available for frame-time verification.
+
 ## 2026-12-30 — Search focus stability and Chinese matching
 
 - **Why.** The Search destination requests keyboard focus as soon as it enters composition. A navigation transition can run before the field's focus target has been laid out; defer that request until the field reports its first layout. Search results already use substring matching for Chinese text, but title/tag quick matching did not normalize Unicode compatibility forms such as full-width digits.

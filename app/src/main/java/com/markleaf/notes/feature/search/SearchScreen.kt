@@ -1,5 +1,7 @@
 package com.markleaf.notes.feature.search
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +60,7 @@ import com.markleaf.notes.feature.notes.sortNotesForDisplay
 import java.text.Normalizer
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -122,9 +126,11 @@ fun SearchScreen(
     // the screen was opened *with* a query (a tag tapped on the Tags screen):
     // there the user came to read results, not to type.
     val queryFocusRequester = remember { FocusRequester() }
+    val navVisibilityScope = LocalNavAnimatedVisibilityScope.current
     var queryFieldLaidOut by remember { mutableStateOf(false) }
-    LaunchedEffect(initialQuery, queryFieldLaidOut) {
+    LaunchedEffect(initialQuery, queryFieldLaidOut, navVisibilityScope) {
         if (initialQuery.isBlank() && queryFieldLaidOut) {
+            navVisibilityScope?.awaitVisibleEntry()
             queryFocusRequester.requestFocus()
         }
     }
@@ -320,6 +326,13 @@ private fun <T> List<T>.quickFilter(
 
 private fun String.normalizeForSearch(): String =
     Normalizer.normalize(this, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
+
+internal suspend fun AnimatedVisibilityScope.awaitVisibleEntry() {
+    snapshotFlow {
+        transition.currentState == EnterExitState.Visible &&
+            transition.targetState == EnterExitState.Visible
+    }.first { it }
+}
 
 /** How many recently edited notes the blank-query Quick Access list offers —
  *  the same window the quick switcher shows. */

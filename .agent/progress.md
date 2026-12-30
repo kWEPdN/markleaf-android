@@ -1,3 +1,9 @@
+## 2026-12-30 - Search entry IME and navigation jank
+
+Follow-up to the reported 1–2 second screen-switch delay after Search was opened. Search previously requested input focus as soon as its field was laid out, while the NavHost's 280 ms enter transition was still running. That immediately opened the IME and resized/relaid out the transitioning Compose content. Focus now waits for the Search destination's transition to reach `Visible` before opening the keyboard; search still opens ready to type. Added an API 34 Compose regression test that checks the field remains unfocused during the transition and takes focus after it settles.
+
+Verification: targeted `testDebugUnitTest` was attempted but could not start. This environment's only JDK is 27.0.1.1, which the bundled Kotlin compiler rejects before Gradle can execute tests. No physical Android 14 device is attached for frame-time confirmation.
+
 ## 2026-12-30 - Search crash guard and Chinese matching
 
 Changed Search's initial focus request to wait until the query field has completed layout, avoiding a request against an unattached focus target during navigation. Title and tag comparisons now normalize Unicode with NFKC and locale-independent lowercase; Chinese substring matching remains intact. Added regression cases for Chinese title/body substrings and full-width query text.
