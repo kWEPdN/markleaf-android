@@ -1,3 +1,9 @@
+## 2026-12-30 — The notes list no longer flashes its empty state at startup
+
+- **Why.** The screen initially held separate empty lists and only began collecting the ViewModel's note flows from `LaunchedEffect`; on startup, the first composition could show the first-note prompt before Room's initial query returned saved notes.
+- **What.** The ViewModel exposes when its first note snapshot has arrived. The screen now observes the note flows directly and holds back the first-note prompt until that initial snapshot confirms the database is empty. Added a regression test for the loading-to-loaded state.
+- **Checks.** Not run at the maintainer's request.
+
 ## 2026-12-30 — Search waits for navigation before opening the keyboard
 
 - **Why.** After the Search focus crash guard, the search field requested focus immediately after its first layout. That opened the Android IME while the NavHost's screen-enter animation was still moving, coupling the keyboard's window-inset resize to every frame of the transition and making navigation feel stalled.

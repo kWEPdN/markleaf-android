@@ -3,6 +3,14 @@
 이 파일은 랄프 루프에서 사용할 작업 목록입니다.  
 에이전트는 매 루프마다 가장 위의 unchecked task 하나만 선택해 구현합니다.
 
+## Notes startup empty-state flicker (2026-12-30)
+
+- [x] Track when the notes repository emits its first snapshot
+- [x] Keep the first-run empty-note prompt hidden until that initial snapshot arrives
+- [x] Collect note state directly in the list instead of adding two extra screen-level collectors
+- [x] Add a regression test for the initial loading state
+- [ ] Build and tests (not run per maintainer request)
+
 ## Search stability and Chinese matching (2026-12-30)
 
 - [x] Search only requests focus after the query field is attached and laid out

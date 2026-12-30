@@ -39,6 +39,10 @@ class NotesViewModel(
      *  always reach every note regardless of the active tag filter. */
     val notes: StateFlow<List<Note>> = _notes
 
+    private val _notesLoaded = MutableStateFlow(false)
+    /** True after the database has delivered its initial notes snapshot. */
+    val notesLoaded: StateFlow<Boolean> = _notesLoaded
+
     // Tablet tag-rail filter. Null means "all notes". The rail passes a
     // normalized tag name; selecting a parent tag also matches its children.
     private val _selectedTag = MutableStateFlow<String?>(null)
@@ -97,7 +101,10 @@ class NotesViewModel(
             // may not change the row at all: a name typed as "Untitled".
             combine(noteRepository.observeNotes(), UntouchedNewNotes.releases) { noteList, _ ->
                 UntouchedNewNotes.withoutUntouched(noteList)
-            }.collect { _notes.value = it }
+            }.collect {
+                _notes.value = it
+                _notesLoaded.value = true
+            }
         }
     }
 

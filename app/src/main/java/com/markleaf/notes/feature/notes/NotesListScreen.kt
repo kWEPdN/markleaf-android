@@ -229,29 +229,18 @@ fun NotesListScreen(
     val scope = rememberCoroutineScope()
     val settingsRepository = settingsRepository ?: remember { AppSettingsRepository(context.applicationContext) }
     val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
-    val notesState = remember { mutableStateOf<List<Note>>(emptyList()) }
-    val displayedState = remember { mutableStateOf<List<Note>>(emptyList()) }
+    val notes by viewModel.notes.collectAsState()
+    val displayed by viewModel.displayedNotes.collectAsState()
+    val notesLoaded by viewModel.notesLoaded.collectAsState()
     var overflowExpanded by remember { mutableStateOf(false) }
     var showQuickSwitcher by remember { mutableStateOf(false) }
     // Shown when the user taps "Move to Locked" but hasn't set a passcode yet —
     // locking a note is only meaningful once there's a passcode to gate it (#155).
     var showSetPasscodePrompt by remember { mutableStateOf(false) }
     val conflictCopyCount by viewModel.conflictCopyCount.collectAsState()
-    LaunchedEffect(Unit) {
-        viewModel.notes.collect { noteList ->
-            notesState.value = noteList
-        }
-    }
-    LaunchedEffect(Unit) {
-        viewModel.displayedNotes.collect { noteList ->
-            displayedState.value = noteList
-        }
-    }
     // The quick switcher and the "create your first note" state consider every
     // note; the list itself shows the tag-filtered subset (the full list until
     // a tag is picked in the rail, the phone tag drawer, or "Open the list on").
-    val notes = notesState.value
-    val displayed = displayedState.value
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
     // A new tag filter starts at the top. Left alone, the list keeps the row it
@@ -822,7 +811,13 @@ fun NotesListScreen(
         },
         floatingActionButtonPosition = FabPosition.End
     ) { paddingValues ->
-        if (notes.isEmpty()) {
+        if (!notesLoaded) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            )
+        } else if (notes.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

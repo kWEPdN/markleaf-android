@@ -1,3 +1,9 @@
+## 2026-12-30 - Hide empty-note onboarding until notes load
+
+The list's screen-local note states started as empty lists, while separate `LaunchedEffect` collectors subscribed to the ViewModel. That made the first composition render the first-note onboarding before Room delivered the saved notes. The ViewModel now exposes whether its repository has emitted its first snapshot; the list collects its state flows directly and only shows the empty-note prompt after that initial load confirms there are no notes. Added a regression test for the not-yet-loaded state and the first emitted snapshot.
+
+Validation intentionally not run at the maintainer's request.
+
 ## 2026-12-30 - Search entry IME and navigation jank
 
 Follow-up to the reported 1–2 second screen-switch delay after Search was opened. Search previously requested input focus as soon as its field was laid out, while the NavHost's 280 ms enter transition was still running. That immediately opened the IME and resized/relaid out the transitioning Compose content. Focus now waits for the Search destination's transition to reach `Visible` before opening the keyboard; search still opens ready to type. Added an API 34 Compose regression test that checks the field remains unfocused during the transition and takes focus after it settles.

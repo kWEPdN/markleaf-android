@@ -5,6 +5,7 @@ import com.markleaf.notes.domain.repository.NoteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
@@ -14,6 +15,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -40,6 +43,22 @@ class UntouchedNewNotesTest {
     }
 
     private fun NotesViewModel.ids() = notes.value.map { it.id }
+
+    @Test
+    fun `the notes list is not marked loaded before its first database snapshot`() = runTest {
+        val snapshots = MutableSharedFlow<List<Note>>()
+        val delayedRepository = object : NoteRepository by ListRepository() {
+            override fun observeNotes(): Flow<List<Note>> = snapshots
+        }
+        val viewModel = NotesViewModel(delayedRepository)
+
+        assertFalse(viewModel.notesLoaded.value)
+
+        snapshots.emit(listOf(note("stored", "# Stored")))
+
+        assertTrue(viewModel.notesLoaded.value)
+        assertEquals(listOf("stored"), viewModel.ids())
+    }
 
     @Test
     fun `a note made by plus is not listed while it is empty`() = runTest {
